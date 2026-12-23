@@ -45,4 +45,7 @@
   Databáze beze změny. Vyzkoušeno v prohlížeči Chromium v ukázce i s napodobenou
   databází, testy výpočtů prošly; na skutečném telefonu zatím ne. Nasazení
   schválil Jakub 23. 12. 2026.
-- Zbývá: upravit popis deníku v dokumentaci Rozcestníku.
+- 23. 12. 2026 – Nový vzhled nasazen, Jakub potvrdil, že funguje na mobilu
+  i počítači. Popis deníku v dokumentaci Rozcestníku upraven. K 27 knihám
+  z importu doplněny odkazy na obálky z Google Books (po Jakubově kontrole);
+  9 knih obálku v Google Books ani Open Library nemá, zůstává jim kreslená.
