@@ -71,5 +71,12 @@ over("odhad bez tempa → null", S.odhadDocteni(knihy[3], null, "2026-03-05"), n
 over("odhad bez počtu stran → null", S.odhadDocteni({ ...knihy[3], pocet_stran: null }, 40, "2026-03-05"), null);
 over("odhad přes konec roku", S.odhadDocteni({ pocet_stran: 100, datum_zahajeni: "2026-12-28" }, 10, "2026-12-29"), "2027-01-06");
 
+// Adresa obálky z Google Books se pro zobrazení zvětší, ostatní zůstanou
+const O = require("../obalky.js");
+over("obálka Google: větší a bez rohu", O.ostraAdresa("http://books.google.com/books/content?id=X&img=1&zoom=1&edge=curl&source=gbs_api"),
+  "https://books.google.com/books/content?id=X&img=1&zoom=1&source=gbs_api&fife=w480");
+over("obálka odjinud beze změny", O.ostraAdresa("https://covers.openlibrary.org/b/id/1-M.jpg"), "https://covers.openlibrary.org/b/id/1-M.jpg");
+over("neplatná adresa beze změny", O.ostraAdresa("obrazek"), "obrazek");
+
 console.log(chyb ? `\n${chyb} testů selhalo` : "\nVše prošlo");
 process.exit(chyb ? 1 : 0);

@@ -56,22 +56,38 @@
     return Math.max(6.5, Math.min(strop, 124 / nejdelsi)).toFixed(1);
   }
 
+  // Google Books ukládá jen malý náhled (128 px), někdy s dokresleným ohnutým
+  // rohem. Pro zobrazení si řekneme o větší verzi bez rohu; v databázi zůstává původní adresa.
+  function ostraAdresa(url) {
+    try {
+      const u = new URL(url);
+      if (u.hostname !== "books.google.com" || u.pathname !== "/books/content") return url;
+      u.protocol = "https:"; u.searchParams.delete("edge"); u.searchParams.set("fife", "w480");
+      return u.href;
+    } catch (e) { return url; }
+  }
+
   // Vrací HTML obálky; velikost určuje rodič. Popis patří na tlačítko kolem.
   function html(k, hned) {
     const { barvy: [podklad, a, b, pismo], kresba, patka } = vzhled(k), nazev = String(k.nazev || "Bez názvu");
     return `<span class="obalka" aria-hidden="true" style="background:${podklad};color:${pismo}">` +
       `<svg viewBox="0 0 120 180" preserveAspectRatio="none"><path d="${kresba[0]}" fill="${a}" fill-rule="evenodd"/><path d="${kresba[1]}" fill="${b}" fill-rule="evenodd"/></svg>` +
       `<span class="obalka-nazev${patka ? " patka" : ""}" style="font-size:${velikostNazvu(nazev)}cqw">${esc(nazev)}</span>` +
-      (k.obalka_url ? `<img src="${esc(k.obalka_url)}" alt="" decoding="async"${hned ? "" : ' loading="lazy"'}>` : "") + `</span>`;
+      (k.obalka_url ? `<img src="${esc(ostraAdresa(k.obalka_url))}" data-puvodni="${esc(k.obalka_url)}" alt="" decoding="async"${hned ? "" : ' loading="lazy"'}>` : "") + `</span>`;
   }
 
-  global.Obalky = { html, vzhled };
+  global.Obalky = { html, vzhled, ostraAdresa };
 
-  // Obrázek, který se nenačetl (nebo je prázdný), zmizí a zůstane kreslená obálka
+  // Obrázek, který se nenačetl (nebo je prázdný): zkusí se původní adresa,
+  // a když nejde ani ta, zmizí a zůstane kreslená obálka
   if (global.document) {
     const uklid = (ev) => {
       const img = ev.target;
-      if (img instanceof HTMLImageElement && img.closest(".obalka") && (ev.type === "error" || img.naturalWidth < 10)) img.remove();
+      if (img instanceof HTMLImageElement && img.closest(".obalka") && (ev.type === "error" || img.naturalWidth < 10)) {
+        const { puvodni } = img.dataset;
+        delete img.dataset.puvodni;
+        if (puvodni && puvodni !== img.getAttribute("src")) img.src = puvodni; else img.remove();
+      }
     };
     document.addEventListener("error", uklid, true);
     document.addEventListener("load", uklid, true);
