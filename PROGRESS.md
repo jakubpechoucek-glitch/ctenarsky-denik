@@ -36,3 +36,13 @@
   „Česky / Anglicky (originál)", u anglických knih vlajka UK u názvu.
   **Před nasazením spustit v Supabase SQL Editoru ALTER z `docs/supabase.sql`**
   (sloupec `jazyk`, výchozí `cs`, stávající záznamy zůstanou české).
+- 23. 12. 2026 – Nový vzhled podle návrhu schváleného Jakubem (popis
+  v `docs/zadani.md`, oddíl Vzhled): police s obálkami, detail knihy a formulář
+  v okně, graf po knihách, srovnání ke stejnému dni, odhad dočtení. Opraveno
+  přetékání stránky na mobilu a nečitelné trendy v tmavém režimu. Nové soubory
+  `obalky.js` (kreslené obálky) a `demo.js` (smyšlené knihy pro `?demo`).
+  Obálky z Google Books se zobrazují ve větší verzi bez ohnutého rohu.
+  Databáze beze změny. Vyzkoušeno v prohlížeči Chromium v ukázce i s napodobenou
+  databází, testy výpočtů prošly; na skutečném telefonu zatím ne. Nasazení
+  schválil Jakub 23. 12. 2026.
+- Zbývá: upravit popis deníku v dokumentaci Rozcestníku.

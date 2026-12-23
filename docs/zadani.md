@@ -40,6 +40,22 @@ začátku víceuživatelský).
 - Aktuálně rozečtené knihy (a jak dlouho už je čtu).
 - Výpočty v samostatném souboru bez práce se stránkou (testovatelné).
 
+## Vzhled (od 23. 12. 2026, návrh schválen Jakubem)
+
+- Barvy a písmo podle dlaždice deníku na Rozcestníku, plnohodnotný tmavý režim.
+- Pořadí stránky: Právě čtu → Přehled → Moje knihy. Přidání, detail a úprava
+  se otevírají v okně; otevřené okno je v adrese (`#kniha/…`, `#upravit/…`,
+  `#pridat`), takže na mobilu ho zavře tlačítko Zpět.
+- Moje knihy: police s obálkami po letech, nebo seznam (volba se pamatuje
+  v prohlížeči). Nejnovější rok je rozbalený, starší jsou sbalené do hřbetů.
+  Na mobilu není pod obálkou název, je v detailu a v seznamu.
+- Kniha bez obálky (nebo s nefunkčním odkazem) dostane kreslenou obálku
+  odvozenou z názvu a autora (`obalky.js`); do databáze se nic neukládá.
+- Rozběhnutý rok se srovnává s předchozím **ke stejnému dni**, ukončené roky celé.
+- Odhad dočtení u hlavní rozečtené knihy: počet stran / letošní průměrné tempo
+  (při méně než 3 letošních knihách tempo ze všech). Když odhadovaný den už
+  nastal, odhad se nezobrazí.
+
 ## Datový model (Supabase, RLS zapnuté)
 
 Tabulka `cteni`:
