@@ -4,110 +4,145 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Čtenářský deník</title>
-<link rel="stylesheet" href="styles.css?v=20261115-3">
+<meta name="theme-color" content="#f7e8c9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#2e2412" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="styles.css?v=20261223-1">
 <style>.auth-ceka body{visibility:hidden}</style>
 </head>
 <body>
-<header class="hlavicka">
-  <h1>📚 Čtenářský deník</h1>
-  <div class="uzivatel">
-    <span id="jmeno-uzivatele"></span>
-    <a class="btn btn-maly btn-svetly" href="/rozcestnik/">← Rozcestník</a>
-    <button id="odhlasit" class="btn btn-maly btn-svetly" hidden>Odhlásit</button>
-  </div>
-</header>
+<div class="medovy-pas">
+  <header class="hlavicka obsah">
+    <h1>Čtenářský deník</h1>
+    <nav>
+      <a href="/rozcestnik/">← Rozcestník</a>
+      <span class="ucet">
+        <span id="jmeno-uzivatele"></span>
+        <button id="odhlasit" class="odkaz" hidden>Odhlásit</button>
+      </span>
+    </nav>
+    <button id="pridat" class="btn" data-akce="pridat">+ Přidat knihu</button>
+  </header>
+  <section id="prave-ctu" class="obsah" aria-labelledby="nadpis-ctu" hidden>
+    <h2 id="nadpis-ctu">Právě čtu</h2>
+    <div id="rozectene" class="rozectene"></div>
+  </section>
+</div>
 
-<main>
-  <section id="prehled" class="karta">
-    <h2>Přehled</h2>
-    <div class="radek-filtru">
-      <label>Rok: <select id="graf-rok"></select></label>
-      <span class="stav-text">Údaje i graf se počítají pro vybraný rok.</span>
+<main class="obsah">
+  <p id="zprava" class="zprava">Načítám knihy…</p>
+
+  <section id="prehled" aria-labelledby="nadpis-prehled" hidden>
+    <div class="radek-nadpisu">
+      <h2 id="nadpis-prehled">Přehled</h2>
+      <div id="roky" class="prepinac" role="group" aria-label="Rok"></div>
+      <p id="srovnani" class="tlumene"></p>
     </div>
-    <div class="dlazdice" id="souhrn-dlazdice"></div>
-    <div id="extremy" class="extremy"></div>
-    <h3>Strany podle měsíců</h3>
-    <div id="graf" class="graf"></div>
-    <div id="roky-souhrn" class="roky"></div>
-  </section>
-
-  <section id="prave-ctu" class="karta">
-    <h2>Právě čtu</h2>
-    <div id="rozečtene-seznam"></div>
-  </section>
-
-  <section id="pridat" class="karta">
-    <h2 id="form-nadpis">Přidat knihu</h2>
-    <div class="radek-filtru">
-      <input id="isbn" inputmode="numeric" placeholder="ISBN (bez pomlček to nevadí)" aria-label="ISBN">
-      <button id="dohledat" class="btn">Dohledat</button>
-      <button id="skenovat" class="btn btn-svetly">📷 Skenovat kód</button>
+    <div id="cisla" class="cisla"></div>
+    <div class="graf-a-rekordy">
+      <div>
+        <h3>Strany podle měsíců</h3>
+        <p class="tlumene">Každý dílek je jedna kniha, čím vyšší, tím víc stran.</p>
+        <div id="graf" class="graf"></div>
+        <p id="graf-mesic" class="graf-mesic" aria-live="polite"></p>
+      </div>
+      <div id="rekordy" class="rekordy"></div>
     </div>
-    <p id="dohledani-stav" class="stav-text"></p>
-    <video id="skener" playsinline hidden></video>
-    <form id="form-kniha">
-      <input type="hidden" id="f-id">
-      <label>Název <input id="f-nazev" required></label>
-      <label>Autor <input id="f-autor"></label>
-      <div class="dva">
-        <label>Počet stran <input id="f-strany" type="number" min="1"></label>
-        <label>Rok vydání <input id="f-rok" type="number" min="0"></label>
-      </div>
-      <label>ISBN <input id="f-isbn"></label>
-      <label>Obálka (URL) <input id="f-obalka"></label>
-      <label>Jazyk knihy
-        <select id="f-jazyk">
-          <option value="cs">Česky</option>
-          <option value="en">Anglicky (originál) 🇬🇧</option>
-        </select>
-      </label>
-      <label>Stav
-        <select id="f-stav">
-          <option value="rozečtena">Rozečtená</option>
-          <option value="doctena">Dočtená</option>
-          <option value="nedoctena">Nedočtená</option>
-        </select>
-      </label>
-      <div class="dva">
-        <label>Zahájení čtení <input id="f-zahajeni" type="date"></label>
-        <label>Dokončení <input id="f-dokonceni" type="date"></label>
-      </div>
-      <label>Hodnocení (1–5)
-        <select id="f-hodnoceni">
-          <option value="">–</option>
-          <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
-        </select>
-      </label>
-      <label class="checkbox"><input id="f-odhad" type="checkbox"> Data jsou odhadovaná</label>
-      <label>Poznámka <input id="f-poznamka"></label>
-      <div class="radek-filtru">
-        <button type="submit" class="btn">Uložit knihu</button>
-        <button type="button" id="form-zrusit" class="btn btn-svetly" hidden>Zrušit úpravu</button>
-      </div>
-      <p id="form-stav" class="stav-text"></p>
-    </form>
   </section>
 
-  <section id="seznam" class="karta">
-    <h2>Moje knihy</h2>
-    <div class="radek-filtru">
-      <input id="hledat" type="search" placeholder="Hledat název nebo autora…" aria-label="Hledat">
-      <select id="filtr-stav" aria-label="Filtr stavu">
-        <option value="">Vše</option>
-        <option value="doctena">Dočtené</option>
-        <option value="rozečtena">Rozečtené</option>
-        <option value="nedoctena">Nedočtené</option>
-      </select>
+  <section id="knihovna" aria-labelledby="nadpis-knihy" hidden>
+    <div class="ovladani">
+      <h2 id="nadpis-knihy">Moje knihy</h2>
+      <div id="zobrazeni" class="dvojice" role="group" aria-label="Zobrazení">
+        <button data-zobrazeni="obalky" aria-pressed="true">Obálky</button>
+        <button data-zobrazeni="seznam" aria-pressed="false">Seznam</button>
+      </div>
+      <label class="hledani">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M9 3a6 6 0 1 0 0 12A6 6 0 0 0 9 3zM13.5 13.5L18 18"/></svg>
+        <input id="hledat" type="search" placeholder="Hledat název nebo autora…" aria-label="Hledat název nebo autora">
+      </label>
+      <div id="filtr-stav" class="prepinac" role="group" aria-label="Stav knihy">
+        <button data-stav="" aria-pressed="true">Vše</button>
+        <button data-stav="doctena" aria-pressed="false">Dočtené</button>
+        <button data-stav="rozečtena" aria-pressed="false">Rozečtené</button>
+        <button data-stav="nedoctena" aria-pressed="false">Nedočtené</button>
+      </div>
     </div>
     <div id="knihy-seznam"></div>
   </section>
 </main>
 
-<footer class="paticka">Čtenářský deník · data žijí v Supabase za rodinným přihlášením · <a href="https://jakubpechoucek-glitch.github.io/rozcestnik/">Rozcestník</a></footer>
+<footer class="paticka obsah">Čtenářský deník · data žijí v Supabase za rodinným přihlášením · <a href="/rozcestnik/">Rozcestník</a></footer>
+
+<dialog id="okno-detail" class="okno" aria-labelledby="detail-nazev"></dialog>
+
+<dialog id="okno-formular" class="okno" aria-labelledby="form-nadpis">
+  <form id="form-kniha">
+    <div class="okno-hlavicka">
+      <h2 id="form-nadpis">Přidat knihu</h2>
+      <button type="button" class="odkaz" data-akce="zavrit">Zavřít</button>
+    </div>
+    <button type="button" id="skenovat" class="btn btn-velky" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V4h4M17 4h4v4M21 16v4h-4M7 20H3v-4M7 8v8M10.5 8v8M13.5 8v8M17 8v8"/></svg>
+      Naskenovat čárový kód
+    </button>
+    <video id="skener" playsinline muted hidden></video>
+    <div class="isbn-radek">
+      <label>ISBN <input id="f-isbn" inputmode="numeric" autocomplete="off"></label>
+      <button type="button" id="dohledat" class="btn btn-obrys">Dohledat</button>
+    </div>
+    <div id="dohledani" class="dohledani" hidden>
+      <div id="dohledani-obalka" class="dohledani-obalka"></div>
+      <p id="dohledani-stav" role="status"></p>
+    </div>
+    <label>Název <input id="f-nazev" required autocomplete="off"></label>
+    <label>Autor <input id="f-autor" autocomplete="off"></label>
+    <div class="dva">
+      <label>Počet stran <input id="f-strany" type="number" inputmode="numeric" min="1"></label>
+      <label>Rok vydání <input id="f-rok" type="number" inputmode="numeric" min="0"></label>
+    </div>
+    <fieldset class="stavy">
+      <legend>Stav</legend>
+      <label><input type="radio" name="f-stav" value="rozečtena" checked><span>Rozečtená</span></label>
+      <label><input type="radio" name="f-stav" value="doctena"><span>Dočtená</span></label>
+      <label><input type="radio" name="f-stav" value="nedoctena"><span>Nedočtená</span></label>
+    </fieldset>
+    <div class="dva">
+      <label>Zahájení čtení <input id="f-zahajeni" type="date"></label>
+      <label id="pole-dokonceni">Dokončení <input id="f-dokonceni" type="date"></label>
+    </div>
+    <label id="pole-odhad" class="zaskrtavaci"><input id="f-odhad" type="checkbox"> Data jsou odhadovaná</label>
+    <details id="f-dalsi">
+      <summary>Hodnocení, jazyk, obálka, poznámka</summary>
+      <label>Hodnocení
+        <select id="f-hodnoceni">
+          <option value="">–</option>
+          <option value="1">★</option><option value="2">★★</option><option value="3">★★★</option><option value="4">★★★★</option><option value="5">★★★★★</option>
+        </select>
+      </label>
+      <label>Jazyk knihy
+        <select id="f-jazyk">
+          <option value="cs">Česky</option>
+          <option value="en">Anglicky (originál)</option>
+        </select>
+      </label>
+      <label>Obálka (adresa obrázku) <input id="f-obalka" inputmode="url" autocomplete="off"></label>
+      <label>Poznámka <input id="f-poznamka" autocomplete="off"></label>
+    </details>
+    <p id="form-stav" class="chyba" role="alert"></p>
+    <button type="submit" id="ulozit" class="btn btn-velky">Uložit knihu</button>
+  </form>
+</dialog>
+
+<p id="hlaska" class="hlaska" role="status" hidden></p>
 
 <script src="/rozcestnik/vendor/supabase-js-2.45.4.js"></script>
 <script src="/rozcestnik/auth.js"></script>
-<script src="stats.js?v=20261115-2"></script>
-<script src="app.js?v=20261115-7"></script>
+<script src="stats.js?v=20261223-1"></script>
+<script src="obalky.js?v=20261223-1"></script>
+<script src="demo.js?v=20261223-1"></script>
+<script src="app.js?v=20261223-1"></script>
 </body>
 </html>

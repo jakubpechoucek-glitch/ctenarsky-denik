@@ -88,7 +88,32 @@
     };
   }
 
-  const api = { dnyCteni, rychlost, souhrn, prehledVCasu, extremy, ctuDni, porovnani };
+  // Dočtené knihy z daného roku. S doDne ('MM-DD') jen ty dočtené nejpozději
+  // v ten den – pro férové srovnání rozběhnutého roku s předchozím.
+  function docteneVRoce(knihy, rok, doDne) {
+    return knihy.filter((k) => jeDoctena(k) && k.datum_dokonceni.startsWith(String(rok)) &&
+      (!doDne || k.datum_dokonceni.slice(5) <= doDne));
+  }
+
+  // Obvyklé tempo čtení (stran/den): z letošních knih, a když jich letos ještě
+  // není aspoň MIN_KNIH_TEMPO, ze všech. Vrací { hodnota, letos }; hodnota může být null.
+  const MIN_KNIH_TEMPO = 3;
+  function tempo(knihy, rok) {
+    const letos = souhrn(docteneVRoce(knihy, rok));
+    if (letos.knihSRychlosti >= MIN_KNIH_TEMPO) return { hodnota: letos.prumernaRychlost, letos: true };
+    return { hodnota: souhrn(knihy).prumernaRychlost, letos: false };
+  }
+
+  // Odhad dne dočtení rozečtené knihy při daném tempu. Null, když ho nejde
+  // spočítat nebo když už odhadovaný den nastal (kniha se čte pomaleji).
+  function odhadDocteni(k, stranZaDen, dnes) {
+    if (!k.datum_zahajeni || !k.pocet_stran || !stranZaDen) return null;
+    const dni = Math.max(1, Math.round(k.pocet_stran / stranZaDen));
+    const den = new Date(denMs(k.datum_zahajeni) + (dni - 1) * 86400000).toISOString().slice(0, 10);
+    return den > dnes ? den : null;
+  }
+
+  const api = { dnyCteni, rychlost, souhrn, prehledVCasu, extremy, ctuDni, porovnani, docteneVRoce, tempo, odhadDocteni };
   global.Statistiky = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);
