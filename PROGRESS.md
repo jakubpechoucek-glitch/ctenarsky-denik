@@ -43,6 +43,6 @@
   `obalky.js` (kreslené obálky) a `demo.js` (smyšlené knihy pro `?demo`).
   Obálky z Google Books se zobrazují ve větší verzi bez ohnutého rohu.
   Databáze beze změny. Vyzkoušeno v prohlížeči Chromium v ukázce i s napodobenou
-  databází, testy výpočtů prošly; na skutečném telefonu zatím ne. Je na větvi
-  `claude/modest-ride-7hsg44`, čeká na Jakubovo schválení nasazení.
-- Zbývá po nasazení: upravit popis deníku v dokumentaci Rozcestníku.
+  databází, testy výpočtů prošly; na skutečném telefonu zatím ne. Nasazení
+  schválil Jakub 23. 12. 2026.
+- Zbývá: upravit popis deníku v dokumentaci Rozcestníku.
